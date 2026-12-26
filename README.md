@@ -10,7 +10,7 @@ Claude Code・Codex・Antigravity とつながります。AI なしで、人ど�
 
 音が出ます。
 
-https://github.com/user-attachments/assets/6f8ccf21-1a9a-4fe8-b799-274c97d9aad2
+https://github.com/user-attachments/assets/93845f3f-a8c3-4744-9153-fd0dd00be21f
 
 ![赤ペンバックの画面](docs/screenshot.jpg)
 
