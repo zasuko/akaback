@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>赤ペンバック</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e5484d'/><path d='M16 48 L40 18 L48 26 L22 52 L14 54 Z' fill='white'/></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">✎</span> <span id="brandName">赤ペンバック</span></div>
+  <div class="taskinfo" id="taskinfo"></div>
+  <div class="topbtns">
+    <button id="btnNew" title="画像・動画・PDF・Office・HTML・Photoshop・Illustrator を選んで新規レビュー（ドラッグ＆ドロップ／Ctrl+Vでも可）">＋ 持ち込み</button>
+    <button id="btnPath" title="ファイルやフォルダのパスを貼って開く">📂 パスで開く</button>
+    <button id="btnSettings" title="保存先などの設定">⚙ 設定</button>
+    <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.pptx,.ppt,.pptm,.docx,.doc,.docm,.rtf,.xlsx,.xls,.xlsm,.xlsb,.csv,.html,.htm,.mhtml,.mht,.psd,.psb,.ai" hidden>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="tabs">
+      <button data-tab="pending" class="on">添削待ち <span id="cntPending" class="badge"></span></button>
+      <button data-tab="all">履歴アーカイブ</button>
+      <button data-tab="trash" title="確認不要にした物。戻せる">ゴミ箱</button>
+    </div>
+    <input id="search" placeholder="検索（タスク・AI・メモ）">
+    <div id="list" class="list"></div>
+  </aside>
+
+  <main class="center">
+    <div class="toolbar" id="toolbar">
+      <div class="grp tools">
+        <button data-tool="move" data-icon="move" title="移動・拡大縮小 (V)　つかんでドラッグ／右下の□で大きさ／Deleteで削除"><span>移動</span></button>
+        <button data-tool="select" data-icon="select" title="四角で範囲選択 (M)　Ctrl+Cでコピー"><span>選択</span></button>
+        <button data-tool="lasso" data-icon="lasso" title="投げ縄で範囲選択 (L)　Ctrl+Cでコピー"><span>投げ縄</span></button>
+      </div>
+      <div class="grp tools">
+        <button data-tool="pen" data-icon="pen" class="on" title="ペン (P)"><span>ペン</span></button>
+        <button data-tool="arrow" data-icon="arrow" title="矢印 (A)　Shiftで水平・垂直・45°"><span>矢印</span></button>
+        <button data-tool="line" data-icon="line" title="直線 (U)　Shiftで水平・垂直・45°"><span>直線</span></button>
+        <button data-tool="rect" data-icon="rect" title="四角 (R)"><span>四角</span></button>
+        <button data-tool="ellipse" data-icon="ellipse" title="丸 (E)"><span>丸</span></button>
+        <button data-tool="text" data-icon="text" title="文字を書く (T)　クリックした所に入力／ダブルクリックで書き直し"><span>文字</span></button>
+        <button data-tool="pin" data-icon="pin" title="番号ピン＋コメント (N)"><span>ピン</span></button>
+        <button data-tool="eraser" data-icon="eraser" title="消しゴム：書き込みをクリックで消す (X)"><span>消す</span></button>
+      </div>
+      <div class="grp tools">
+        <button data-tool="zoom" data-icon="zoom" title="ズーム (Z)　クリックで拡大、Alt+クリックで縮小。ホイールでも拡大縮小"><span>ズーム</span></button>
+        <button data-tool="hand" data-icon="hand" title="手のひら (H)　ドラッグで表示を動かす。Spaceを押しながら／中ボタンでも"><span>手のひら</span></button>
+        <button data-tool="picker" data-icon="picker" title="スポイト (I)　画像の色を拾ってペンの色にする。描く道具のままAlt+クリックでも拾える"><span>スポイト</span></button>
+      </div>
+      <div class="grp viewgrp">
+        <button id="btnRuler" data-icon="ruler" title="定規とガイド線 (Ctrl+R)　定規からドラッグでガイド線を出す。移動ツールでガイドを動かし、定規へ戻すと消える"><span>定規</span></button>
+        <button id="btnGrid" data-icon="grid" title="グリッド (Ctrl+@)　右の数字でマスの幅（画像のピクセル）"><span>グリッド</span></button>
+        <input type="number" id="gridSize" min="2" max="4000" step="1" value="50" title="グリッドのマスの幅（画像のピクセル）">
+        <button id="btnSnap" data-icon="magnet" title="吸着　直線・矢印・四角・丸・ピン・文字の点を、近くのガイド線とグリッドにくっつける"><span>吸着</span></button>
+        <button id="btnClearGuides" data-icon="trash" title="この画像のガイド線をすべて消す"><span>ガイド消去</span></button>
+      </div>
+      <div class="grp zoomgrp">
+        <button id="zoomOut" title="縮小 (Ctrl+-)">－</button>
+        <button id="zoomLabel" title="クリックで原寸 100% (Ctrl+1)">100%</button>
+        <button id="zoomIn" title="拡大 (Ctrl++)">＋</button>
+        <button id="zoomFit" title="全体を表示 (Ctrl+0)">全体</button>
+      </div>
+      <div class="grp">
+        <button id="btnCopy" data-icon="copy" title="選択範囲をコピー (Ctrl+C)"><span>コピー</span></button>
+        <button id="btnPaste" data-icon="paste" title="今の画像の上に貼る (Ctrl+Shift+V)　新しいレイヤーに置く"><span>貼付</span></button>
+        <button id="btnAddShot" data-icon="plus" title="クリップボードのスクショを、このタスクの新しい1枚として足す (Ctrl+V)"><span>スクショ追加</span></button>
+      </div>
+      <div class="grp xform">
+        <button id="btnFlipH" data-icon="flipH" title="左右反転　つかんでいる書き込み・貼った画像（無ければ選択範囲を浮かせて）を返す"><span>左右</span></button>
+        <button id="btnFlipV" data-icon="flipV" title="上下反転"><span>上下</span></button>
+        <button id="btnRotL" data-icon="rotL" title="左へ15°回す　自由に回すには、つかんだ物の上の○をドラッグ（Shiftで15°きざみ）"><span>左回転</span></button>
+        <button id="btnRotR" data-icon="rotR" title="右へ15°回す　自由に回すには、つかんだ物の上の○をドラッグ（Shiftで15°きざみ）"><span>右回転</span></button>
+        <button id="btnCutout" data-icon="cutout" title="背景切り抜き　貼った画像か選択範囲の背景を透明にする（AI：rembg＋BiRefNet）"><span>切り抜き</span></button>
+      </div>
+      <div class="grp colors" id="colors"></div>
+      <div class="grp fills" title="四角・丸の塗り (F で切り替え)">
+        <button data-fill="none" data-icon="fillNone" class="on" title="線だけ"></button>
+        <button data-fill="solid" data-icon="fillSolid" title="塗りつぶし"></button>
+        <button data-fill="half" data-icon="fillHalf" title="半透明で塗る"></button>
+      </div>
+      <div class="grp widths">
+        <button data-w="0.003" title="細いペン先"><i class="nib" style="--d:4px"></i>細</button>
+        <button data-w="0.006" class="on" title="中くらいのペン先"><i class="nib" style="--d:8px"></i>中</button>
+        <button data-w="0.012" title="太いペン先"><i class="nib" style="--d:14px"></i>太</button>
+      </div>
+      <div class="grp">
+        <button id="btnUndo" data-icon="undo" title="元に戻す (Ctrl+Z)"></button>
+        <button id="btnRedo" data-icon="redo" title="やり直し (Ctrl+Y)"></button>
+        <button id="btnClear" title="このファイル（動画はこのコマ）の書き込みを全部消す">全消し</button>
+      </div>
+      <label class="grp chk" title="ピンを置いたらすぐ音声入力を始める"><input type="checkbox" id="autoVoice"> ピン→🎤自動</label>
+    </div>
+
+    <div class="mediatabs" id="mediatabs"></div>
+
+    <div class="stage" id="stage">
+      <div class="filecount" id="fileCount" title="[ ] または PageUp/PageDown で切り替え"></div>
+      <div class="empty" id="empty">
+        <div class="big">✎</div>
+        <p>AIから確認依頼が来ると、ここに開きます。</p>
+        <p class="sub">自分で画像・動画をドラッグ＆ドロップ、または Ctrl+V で貼り付けても始められます。</p>
+      </div>
+      <canvas id="overlay" class="overlay"></canvas>
+      <canvas id="rulerH" class="ruler h"></canvas>
+      <canvas id="rulerV" class="ruler v"></canvas>
+      <div class="rulercorner"></div>
+      <div class="frame" id="frame">
+        <img id="img" alt="">
+        <video id="video" preload="auto" playsinline></video>
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="vbar" id="vbar">
+      <button id="vBack10" title="10秒戻る (再生中は ←)　右クリックで秒数を変える">-10s</button>
+      <button id="vPrev" title="1コマ戻る (停止中は ← ／ , ）Shift+←で10コマ">◀|</button>
+      <button id="vPlay" title="再生／停止 (Space)" aria-label="再生／停止"></button>
+      <button id="vNext" title="1コマ進む (停止中は → ／ . ）Shift+→で10コマ">|▶</button>
+      <button id="vFwd10" title="10秒進む (再生中は →)　右クリックで秒数を変える">+10s</button>
+      <button id="vRate" title="再生速度を切り替え 1倍→1.5倍→2倍 (S)">1x</button>
+      <button id="vMute" title="音を出す／消す">🔊</button>
+      <input type="range" id="vVol" min="0" max="1" step="0.05" value="0.8" title="音量">
+      <span id="vTime" class="vtime">0:00.00</span>
+      <div class="timeline" id="timeline"><div class="tlfill" id="tlfill"></div><div class="tlmarks" id="tlmarks"></div><div class="tlknob" id="tlknob"></div><div class="tltip" id="tltip"></div></div>
+      <span class="hint">停止中のコマに書き込めます。停止中は ←→ で1コマずつ</span>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel">
+    <div class="note" id="note"></div>
+    <div class="filecap" id="fileCap"></div>
+    <div class="sect">
+      <h3 class="layh"><span data-icon="layers"></span>レイヤー
+        <span class="laybtns"><button id="layAdd" data-icon="plus" title="レイヤーを足す"></button><button id="layUp" data-icon="up" title="上へ"></button><button id="layDown" data-icon="down" title="下へ"></button><button id="layDel" data-icon="trash" title="今のレイヤーを消す"></button></span></h3>
+      <div id="layers" class="layers"></div>
+    </div>
+    <div class="sect">
+      <h3>ピンのコメント <span class="sub" id="pinScope"></span></h3>
+      <div id="pins" class="pins"></div>
+      <p class="sub" id="pinsEmpty">「❶ ピン」で画像の上をクリックすると、番号つきのコメントを置けます。</p>
+    </div>
+    <div class="sect">
+      <h3>このファイルへのコメント</h3>
+      <div class="ta"><textarea id="fileComment" rows="2" placeholder="このファイル全体について"></textarea><button class="mic" data-target="fileComment" title="音声入力">🎤</button></div>
+    </div>
+    <div class="sect">
+      <h3>全体コメント</h3>
+      <div class="ta"><textarea id="overall" rows="4" placeholder="例：方向性はOK。背景だけもっと明るく。"></textarea><button class="mic" data-target="overall" title="音声入力">🎤</button></div>
+    </div>
+    <div class="sect verdict">
+      <h3>判定</h3>
+      <div class="vbtns">
+        <button data-v="ok" class="v-ok">OK</button>
+        <button data-v="fix" class="v-fix">直して</button>
+        <button data-v="redo" class="v-redo">作り直し</button>
+      </div>
+    </div>
+    <button id="btnSubmit" class="submit">AIへ返す <span class="sub">Ctrl+Enter</span></button>
+    <button id="btnExport" class="exportbtn" title="赤ペン入りの PDF・ページごとの画像・コメント一覧（txt・csv）を、選んだフォルダへ書き出す (Ctrl+Shift+S)">⤓ 書き出し <span class="sub">PDF・画像・コメント</span></button>
+    <button id="btnHandoff" class="exportbtn" title="赤ペン入りの画像とコメントを、Copilot などの会話へ貼れるように用意して、戻り先を開く">📋 Copilot へ渡す</button>
+    <label class="linkrow">戻り先 <input id="linkUrl" placeholder="Copilot の会話などのアドレス（任意）"></label>
+    <div id="doneBox" class="donebox"></div>
+    <div class="saved" id="saved"></div>
+  </aside>
+</div>
+
+<div class="modal" id="settings" hidden>
+  <div class="mbox">
+    <h2>設定</h2>
+    <div class="settabs"><button data-pane="paneBase" class="on">基本</button><button data-pane="paneAi">AIとの連携</button></div>
+    <div id="paneBase" class="pane">
+    <label>保存先フォルダ（履歴アーカイブ）<input id="setRoot" placeholder="D:\RedPen_Archive"></label>
+    <p class="sub">変更すると、以後の依頼はこのフォルダへ保存されます。今までの履歴は元のフォルダに残ります（一覧は新しい保存先のものだけ）。</p>
+    <label>依頼が来たときの開き方
+      <select id="setOpen"><option value="app">専用ウィンドウ（Chromeのアプリ窓）</option><option value="browser">いつものブラウザのタブ</option><option value="none">開かない（一覧に出るだけ）</option></select>
+    </label>
+    <label>音声入力のマイク<select id="setMic"><option value="">Windows の既定のマイク</option></select></label>
+    <p class="sub">🎤 の音声入力で使うマイクを固定できます。Windows の既定が変わっても、ここで選んだマイクで聞きます。</p>
+    <label>作成者の名前<input id="setAuthor" placeholder="例：山田　（空なら入れない）"></label>
+    <p class="sub">新しいレビューの「作成者」に自動で入ります。</p>
+    <label>見張るフォルダ（受け取り箱）<input id="setWatch" placeholder="空なら使わない　例：C:\Users\…\OneDrive\赤ペン\受け取り"></label>
+    <p class="sub">ここにファイルやフォルダを置くと、自動で新しいレビューになります（フォルダ1つ＝1件）。取り込んだ物は中の「_取り込み済み」へ移します。</p>
+    <label>返信フォルダ（出す箱）<input id="setReply" placeholder="空なら使わない　例：C:\Users\…\OneDrive\赤ペン\返信"></label>
+    <p class="sub">見張るフォルダから来たレビューを「完了にする」と、赤ペン入りの画像・PDF・コメントをここに置きます。</p>
+    <p class="sub" id="setInfo"></p>
+    </div>
+    <div id="paneAi" class="pane" hidden>
+      <p class="sub">Claude Code・Codex・Antigravity などの AI が作った画像や資料を、この窓に出してもらい、赤ペンで返事ができます。</p>
+      <h3>1. つなぐ</h3>
+      <div id="aiAgents" class="aiagents"></div>
+      <p class="sub">登録すると、その AI の「スキル」（作業の手順書）のフォルダに、小さな案内のファイルを1つ置きます。<b>新しい会話から</b>使えます。</p>
+      <details class="aipaste"><summary>ほかの AI とつなぐ・うまくいかないとき</summary>
+        <p class="sub">下の文章をコピーして、AI の会話に貼ってください。AI が読んで、つなぎ方を自分で進めます。パソコンのコマンドを動かせる AI で使えます。</p>
+        <textarea id="aiText" rows="5" readonly></textarea>
+        <button id="aiCopy">文章をコピー</button>
+      </details>
+      <h3>2. 使う</h3>
+      <p class="sub">AI に「<b>赤ペンで見せて</b>」と言うと、この窓に出ます。書き込んで「AIへ返す」を押すと、AI が読んで直します。</p>
+      <h3>3. 好みに合わせる</h3>
+      <label class="row"><input type="checkbox" id="aiEnabled"> AI からの確認依頼を受ける</label>
+      <label class="row" id="aiFrontRow"><input type="checkbox" id="aiFront"> 依頼が来たら、この窓を前に出す</label>
+      <label class="row">AI が1回に待つ時間 <select id="aiWait"><option value="120">2分</option><option value="300">5分</option><option value="540">9分（標準）</option><option value="1800">30分</option><option value="3600">60分</option></select></label>
+      <label>AI へのお願い（いつも守ってほしいこと）<textarea id="aiExtra" rows="3" placeholder="例：案は必ず2つ出して。直した所は番号つきで教えて。"></textarea></label>
+      <p class="sub">ここを変えて「保存」すると、次の依頼から AI に伝わります。登録し直す必要はありません。</p>
+    </div>
+    <div class="mbtns"><button id="setCancel">閉じる</button><button id="setSave" class="primary">保存</button></div>
+  </div>
+</div>
+
+<div class="modal" id="newModal" hidden>
+  <div class="mbox">
+    <h2>持ち込みレビュー</h2>
+    <label>タスク名<input id="newTask" placeholder="例：サムネ案の確認"></label>
+    <label>相手のAI<input id="newAgent" value="手動" list="agents"></label>
+    <datalist id="agents"><option>Claude Code</option><option>Codex</option><option>ChatGPT</option><option>Muse</option><option>手動</option></datalist>
+    <p class="sub" id="newFiles"></p>
+    <div class="mbtns"><button id="newCancel">やめる</button><button id="newOk" class="primary">開く</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pathModal" hidden>
+  <div class="mbox">
+    <h2>パスで開く</h2>
+    <label>ファイルかフォルダのパス（1行に1つ。「"」付きのままでよい）<textarea id="pathList" rows="4" placeholder="C:\Users\…\資料.pptx"></textarea></label>
+    <label>タスク名<input id="pathTask" placeholder="（空ならファイル名）"></label>
+    <label class="chk"><input type="checkbox" id="pathAdd"> 開いているレビューに足す</label>
+    <p class="sub">画像・動画・PDF・PowerPoint・Excel・Word・HTML・Photoshop（psd）・Illustrator（ai）が開けます。フォルダを指定すると、中のファイルをまとめて開きます。Office 文書は、このパソコンの Office でページ画像にします（数秒〜数十秒）。</p>
+    <div class="mbtns"><button id="pathCancel">やめる</button><button id="pathOk" class="primary">開く</button></div>
+  </div>
+</div>
+
+<div class="modal" id="handoffModal" hidden>
+  <div class="mbox">
+    <h2>Copilot へ渡す</h2>
+    <p class="sub">戻り先の会話を開いたら、入力欄に ① の文章 → ② の画像の順に Ctrl+V で貼ってください。</p>
+    <div class="hsteps">
+      <button id="hoText" class="primary">① 文章をコピー</button>
+      <button id="hoImg">② 画像をコピー</button>
+      <button id="hoOpen">③ 戻り先を開く</button>
+    </div>
+    <div id="hoThumbs" class="hothumbs"></div>
+    <textarea id="hoTextArea" rows="8" readonly></textarea>
+    <p class="sub" id="hoInfo"></p>
+    <div class="mbtns"><button id="hoFolder">フォルダを開く</button><button id="hoClose">閉じる</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+archive/
+config.json
+server.log
+__pycache__/
+build/
+dist/
+desktop/.venv/
