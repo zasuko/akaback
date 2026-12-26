@@ -6,6 +6,12 @@ AI が作った画像・動画・資料に赤ペンを入れて、そのまま A
 
 Claude Code・Codex・Antigravity とつながります。AI なしで、人どうしの確認にも使えます。無料です（MIT ライセンス）。
 
+## 1分45秒で分かる紹介動画
+
+音が出ます。
+
+https://github.com/user-attachments/assets/6f8ccf21-1a9a-4fe8-b799-274c97d9aad2
+
 ![赤ペンバックの画面](docs/screenshot.jpg)
 
 ## AI とのやり取り
